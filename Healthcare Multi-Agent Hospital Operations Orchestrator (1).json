@@ -1,0 +1,558 @@
+{
+  "name": "Healthcare Multi-Agent Hospital Operations Orchestrator",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        }
+      },
+      "id": "7e6518e6-a15b-4621-ae08-4da50fb28b9f",
+      "name": "Daily 6AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -896,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "weatherApiUrl",
+              "value": "<__PLACEHOLDER_VALUE__Weather API endpoint URL__>",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "aqiApiUrl",
+              "value": "<__PLACEHOLDER_VALUE__AQI API endpoint URL__>",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "festivalApiUrl",
+              "value": "<__PLACEHOLDER_VALUE__Festival calendar API endpoint URL__>",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "hospitalSheetId",
+              "value": "<__PLACEHOLDER_VALUE__Google Sheets ID for hospital data__>",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "0543b1d0-06e0-4da0-afe0-700a7a7252d8",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -672,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Workflow Configuration').first().json.weatherApiUrl }}",
+        "options": {}
+      },
+      "id": "8cd5dd56-9135-4f0b-a440-02506317c946",
+      "name": "Fetch Weather Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -448,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Workflow Configuration').first().json.aqiApiUrl }}",
+        "options": {}
+      },
+      "id": "89f84523-3ccb-4538-befd-35ceeb6577bf",
+      "name": "Fetch AQI Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -448,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Workflow Configuration').first().json.festivalApiUrl }}",
+        "options": {}
+      },
+      "id": "286cc71f-88d4-4b95-8f9e-d1f6110209f5",
+      "name": "Fetch Festival Calendar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -448,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Workflow Configuration').first().json.hospitalSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Raw_Data"
+        },
+        "options": {}
+      },
+      "id": "35146c7e-49cf-4bd6-959a-ca0ae4af8c24",
+      "name": "Read Hospital Data",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -448,
+        672
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uK1tYfGGURTqMpDg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "e6ec472d-a311-407a-b548-2dbd8145b3e8",
+      "name": "Combine External and Hospital Data",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -224,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": "<__PLACEHOLDER_VALUE__Demand Prediction Agent Workflow ID__>",
+        "options": {}
+      },
+      "id": "afa32ef4-ef00-4494-b81d-4aa1b219c5d0",
+      "name": "Execute Demand Prediction Agent",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": "<__PLACEHOLDER_VALUE__Workforce Optimization Agent Workflow ID__>",
+        "options": {}
+      },
+      "id": "6f46c1bc-20b6-490d-bfc0-a5a55699898f",
+      "name": "Execute Workforce Optimization Agent",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": "<__PLACEHOLDER_VALUE__Supply Chain Agent Workflow ID__>",
+        "options": {}
+      },
+      "id": "d1f48b8e-45d0-474f-b022-805e8fa01751",
+      "name": "Execute Supply Chain Agent",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": "<__PLACEHOLDER_VALUE__Patient Advisory Agent Workflow ID__>",
+        "options": {}
+      },
+      "id": "47fba06e-74cd-4561-bf59-6c063291521d",
+      "name": "Execute Patient Advisory Agent",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "a3cea6a4-1da0-4868-af80-5d4ee99a6e29",
+      "name": "Collect All Agent Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        224,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Workflow Configuration').first().json.hospitalSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Dashboard"
+        },
+        "options": {}
+      },
+      "id": "597cbafb-3e64-4487-827b-3bbbda5d3cc5",
+      "name": "Write Dashboard Results",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        96
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uK1tYfGGURTqMpDg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0A0DMG82ES",
+          "mode": "id"
+        },
+        "text": "=🏥 *Healthcare Operations Daily Summary*\n\n📊 *Agent Results Overview:*\n{{ $json.demandPrediction ? '✅ Demand Prediction: ' + $json.demandPrediction : '' }}\n{{ $json.workforceOptimization ? '✅ Workforce Optimization: ' + $json.workforceOptimization : '' }}\n{{ $json.supplyChain ? '✅ Supply Chain: ' + $json.supplyChain : '' }}\n{{ $json.patientAdvisory ? '✅ Patient Advisory: ' + $json.patientAdvisory : '' }}\n\n📈 Dashboard updated successfully.\n\n_Generated at {{ $now.format('YYYY-MM-DD HH:mm:ss') }}_",
+        "otherOptions": {
+          "includeLinkToWorkflow": true
+        }
+      },
+      "id": "3520272b-1636-4c65-99d6-72e013e95059",
+      "name": "Send Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "webhookId": "454139f8-ab10-415c-aa64-8e35dcebfaa9",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "sMjUBjHj5xKXRoCI",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "<shrivijeth.shrivijethm734@gmail.com>",
+        "toEmail": "<Aarya.aaryashetty6219@gmail.com>",
+        "subject": "={{ 'Daily Hospital Operations Summary - ' + new Date().toLocaleDateString() }}",
+        "html": "={{ '<h1>Daily Hospital Operations Summary</h1><h2>Demand Prediction</h2><pre>' + JSON.stringify($('Execute Demand Prediction Agent').item.json, null, 2) + '</pre><h2>Workforce Optimization</h2><pre>' + JSON.stringify($('Execute Workforce Optimization Agent').item.json, null, 2) + '</pre><h2>Supply Chain</h2><pre>' + JSON.stringify($('Execute Supply Chain Agent').item.json, null, 2) + '</pre><h2>Patient Advisory</h2><pre>' + JSON.stringify($('Execute Patient Advisory Agent').item.json, null, 2) + '</pre>' }}",
+        "options": {}
+      },
+      "id": "c0882ee9-a1a0-4cbd-a498-fb28df0ba2a7",
+      "name": "Send Email Summary",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        192
+      ],
+      "webhookId": "c5ac4f02-1484-487d-85d4-1af4adb9bec9",
+      "credentials": {
+        "smtp": {
+          "id": "15KHrwEaSwKyFdDB",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "workflowStatus",
+              "value": "completed",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "completionTime",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "executionDate",
+              "value": "={{ new Date().toLocaleDateString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "e3ee7ceb-150d-4688-b709-0570d328347e",
+      "name": "Mark Workflow Complete",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        96
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily 6AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Fetch Weather Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch AQI Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Festival Calendar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Hospital Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Weather Data": {
+      "main": [
+        [
+          {
+            "node": "Combine External and Hospital Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch AQI Data": {
+      "main": [
+        [
+          {
+            "node": "Combine External and Hospital Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Combine External and Hospital Data": {
+      "main": [
+        [
+          {
+            "node": "Execute Demand Prediction Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Execute Workforce Optimization Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Execute Supply Chain Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Execute Patient Advisory Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Demand Prediction Agent": {
+      "main": [
+        [
+          {
+            "node": "Collect All Agent Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workforce Optimization Agent": {
+      "main": [
+        [
+          {
+            "node": "Collect All Agent Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Collect All Agent Results": {
+      "main": [
+        [
+          {
+            "node": "Write Dashboard Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Dashboard Results": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Email Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Slack Alert": {
+      "main": [
+        [
+          {
+            "node": "Mark Workflow Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email Summary": {
+      "main": [
+        [
+          {
+            "node": "Mark Workflow Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Festival Calendar": {
+      "main": [
+        [
+          {
+            "node": "Combine External and Hospital Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Read Hospital Data": {
+      "main": [
+        [
+          {
+            "node": "Combine External and Hospital Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Execute Supply Chain Agent": {
+      "main": [
+        [
+          {
+            "node": "Collect All Agent Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Execute Patient Advisory Agent": {
+      "main": [
+        [
+          {
+            "node": "Collect All Agent Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "00775f3e-e88e-413a-a7fd-c17df7d419ef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3e9828beea1019b5ca0d8e1b309079ecb21b4e28da4b02762fd90197747a769d"
+  },
+  "id": "WF11KTngUO7Rko7W",
+  "tags": []
+}
